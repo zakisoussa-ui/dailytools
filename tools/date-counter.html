@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>عداد الأيام - DailyTools</title>
+  <link rel="stylesheet" href="../css/tools.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+    <ul class="nav-links">
+      <li><a href="../index.html">الرئيسية</a></li>
+      <li><a href="../index.html#tools">الأدوات</a></li>
+      <li><a href="../contact.html">اتصل بنا</a></li>
+      <li><button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>📅 عداد الأيام</h1>
+  <p>احسب الفرق بين تاريخين بطرق متعددة</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <div class="tool-page">
+      <h2>اختر التواريخ</h2>
+      <p>اختر تاريخ البداية وتاريخ النهاية لحساب الفرق</p>
+
+      <div style="display: flex; gap: 20px; margin-bottom: 20px;">
+        <div>
+          <label for="start">تاريخ البداية:</label><br>
+          <input type="date" id="start">
+        </div>
+        <div>
+          <label for="end">تاريخ النهاية:</label><br>
+          <input type="date" id="end">
+        </div>
+      </div>
+
+      <button class="btn" onclick="countDays()">احسب الفرق</button>
+
+      <div id="results" class="hidden" style="margin-top: 30px;">
+        <h3>النتائج:</h3>
+        <div id="days-result" class="result-item"></div>
+        <div id="weeks-result" class="result-item"></div>
+        <div id="months-result" class="result-item"></div>
+        <div id="years-result" class="result-item"></div>
+      </div>
+
+      <p id="error" style="color: red; margin-top: 15px;"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../about.html">حول الموقع</a></li>
+      <li><a href="../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+function countDays() {
+  const startDate = document.getElementById("start").value;
+  const endDate = document.getElementById("end").value;
+  const error = document.getElementById("error");
+  const results = document.getElementById("results");
+
+  error.innerText = "";
+  results.style.display = "none";
+
+  if (!startDate || !endDate) {
+    error.innerText = "❌ يرجى اختيار تاريخ البداية وتاريخ النهاية";
+    return;
+  }
+
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+
+  if (start > end) {
+    error.innerText = "❌ تاريخ البداية يجب أن يكون قبل تاريخ النهاية";
+    return;
+  }
+
+  const diffTime = Math.abs(end - start);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const diffWeeks = Math.floor(diffDays / 7);
+  const diffMonths = Math.floor(diffDays / 30.44); // Average month length
+  const diffYears = Math.floor(diffDays / 365.25); // Average year length
+
+  document.getElementById("days-result").innerHTML = `<strong>الأيام:</strong> ${diffDays} يوم`;
+  document.getElementById("weeks-result").innerHTML = `<strong>الأسابيع:</strong> ${diffWeeks} أسبوع`;
+  document.getElementById("months-result").innerHTML = `<strong>الأشهر:</strong> ${diffMonths} شهر`;
+  document.getElementById("years-result").innerHTML = `<strong>السنوات:</strong> ${diffYears} سنة`;
+
+  results.style.display = "block";
+}
+
+// Set today's date as default for end date
+document.addEventListener("DOMContentLoaded", function() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById("end").value = today;
+});
+</script>
+
+<script>
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  const toggleBtn = document.querySelector('.dark-mode-toggle');
+  if (document.body.classList.contains('dark-mode')) {
+    toggleBtn.innerHTML = '☀️';
+  } else {
+    toggleBtn.innerHTML = '🌙';
+  }
+  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+
+// Load dark mode preference on page load
+document.addEventListener('DOMContentLoaded', function() {
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.querySelector('.dark-mode-toggle').innerHTML = '☀️';
+  }
+});
+</script>
+
+<style>
+.result-item {
+  margin-bottom: 10px;
+  padding: 10px;
+  background: #f9f9f9;
+  border-radius: 5px;
+}
+</style>
+
+</body>
+</html>

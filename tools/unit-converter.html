@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="محول الوحدات - تحويل بين مختلف الوحدات مثل الطول، الوزن، الحرارة، والمساحة">
+  <meta name="keywords" content="محول وحدات, تحويل, طول, وزن, حرارة, مساحة">
+  <meta name="author" content="DailyTools">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="محول الوحدات - DailyTools">
+  <meta property="og:description" content="أداة تحويل الوحدات المجانية للطول، الوزن، الحرارة، والمساحة">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://dailytools.com/tools/unit-converter.html">
+  <title>محول الوحدات - DailyTools</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="../assets/js/config.js"></script>
+  <script>
+    window.PAGE_CONFIG = {
+      title: 'محول الوحدات - DailyTools',
+      description: 'أداة تحويل الوحدات المجانية للطول، الوزن، الحرارة، والمساحة',
+      keywords: 'محول وحدات, تحويل, طول, وزن, حرارة, مساحة'
+    };
+  </script>
+</head>
+<body>
+
+<header role="banner">
+  <nav role="navigation" aria-label="التنقل الرئيسي">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="../index.html" aria-label="الرئيسية">DailyTools</a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="../index.html" aria-label="الرئيسية">الرئيسية</a></li>
+        <li><a href="../index.html#tools" aria-label="الأدوات">الأدوات</a></li>
+        <li><a href="../contact.html" aria-label="اتصل بنا">اتصل بنا</a></li>
+        <li><button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="تبديل وضع الظلام">🌙</button></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main role="main" class="tool-page">
+  <h1>🧮 محول الوحدات</h1>
+  <p>أداة تحويل الوحدات المجانية للطول، الوزن، الحرارة، والمساحة</p>
+
+  <div class="converter-container">
+    <div class="input-group">
+      <label for="category">نوع التحويل:</label>
+      <select id="category" onchange="changeCategory()">
+        <option value="length">الطول</option>
+        <option value="weight">الوزن</option>
+        <option value="temperature">الحرارة</option>
+        <option value="area">المساحة</option>
+        <option value="volume">الحجم</option>
+      </select>
+    </div>
+
+    <div class="converter-group">
+      <div class="input-group">
+        <label for="from-value">القيمة:</label>
+        <input type="number" id="from-value" step="any" placeholder="أدخل القيمة">
+      </div>
+
+      <div class="input-group">
+        <label for="from-unit">من:</label>
+        <select id="from-unit"></select>
+      </div>
+
+      <button class="swap-btn" onclick="swapUnits()" aria-label="تبديل الوحدات">⇄</button>
+
+      <div class="input-group">
+        <label for="to-unit">إلى:</label>
+        <select id="to-unit"></select>
+      </div>
+
+      <div class="input-group">
+        <label for="to-value">النتيجة:</label>
+        <input type="text" id="to-value" readonly>
+      </div>
+    </div>
+
+    <button onclick="convert()" class="btn">تحويل</button>
+
+    <div id="result-display" class="result-display" style="display: none;"></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../about.html">حول الموقع</a></li>
+      <li><a href="../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script>
+const conversionRates = {
+  length: {
+    'متر': 1,
+    'كيلومتر': 1000,
+    'سنتيمتر': 0.01,
+    'ميليمتر': 0.001,
+    'ميل': 1609.34,
+    'ياردة': 0.9144,
+    'قدم': 0.3048,
+    'إنش': 0.0254
+  },
+  weight: {
+    'كيلوغرام': 1,
+    'غرام': 0.001,
+    'مليغرام': 0.000001,
+    'طن': 1000,
+    'رطل': 0.453592,
+    'أونصة': 0.0283495,
+    'قيراط': 0.0002
+  },
+  temperature: {
+    'درجة مئوية': 'celsius',
+    'درجة فهرنهايت': 'fahrenheit',
+    'كلفن': 'kelvin'
+  },
+  area: {
+    'متر مربع': 1,
+    'كيلومتر مربع': 1000000,
+    'سنتيمتر مربع': 0.0001,
+    'ميل مربع': 2589988.11,
+    'فدان': 4046.86,
+    'هكتار': 10000,
+    'قدم مربع': 0.092903,
+    'إنش مربع': 0.00064516
+  },
+  volume: {
+    'لتر': 1,
+    'مليلتر': 0.001,
+    'متر مكعب': 1000,
+    'سنتيمتر مكعب': 0.001,
+    'غالون أمريكي': 3.78541,
+    'غالون بريطاني': 4.54609,
+    'قدم مكعب': 28.3168,
+    'إنش مكعب': 0.0163871
+  }
+};
+
+function changeCategory() {
+  const category = document.getElementById('category').value;
+  const units = Object.keys(conversionRates[category]);
+
+  const fromSelect = document.getElementById('from-unit');
+  const toSelect = document.getElementById('to-unit');
+
+  fromSelect.innerHTML = '';
+  toSelect.innerHTML = '';
+
+  units.forEach(unit => {
+    fromSelect.innerHTML += `<option value="${unit}">${unit}</option>`;
+    toSelect.innerHTML += `<option value="${unit}">${unit}</option>`;
+  });
+
+  // Set default different units
+  if (units.length > 1) {
+    toSelect.selectedIndex = 1;
+  }
+}
+
+function swapUnits() {
+  const fromUnit = document.getElementById('from-unit');
+  const toUnit = document.getElementById('to-unit');
+  const tempIndex = fromUnit.selectedIndex;
+  fromUnit.selectedIndex = toUnit.selectedIndex;
+  toUnit.selectedIndex = tempIndex;
+}
+
+function convert() {
+  const category = document.getElementById('category').value;
+  const fromValue = parseFloat(document.getElementById('from-value').value);
+  const fromUnit = document.getElementById('from-unit').value;
+  const toUnit = document.getElementById('to-unit').value;
+  const resultDisplay = document.getElementById('result-display');
+  const toValueInput = document.getElementById('to-value');
+
+  if (isNaN(fromValue)) {
+    resultDisplay.textContent = 'يرجى إدخال قيمة صحيحة';
+    resultDisplay.style.display = 'block';
+    toValueInput.value = '';
+    return;
+  }
+
+  let result;
+
+  if (category === 'temperature') {
+    result = convertTemperature(fromValue, fromUnit, toUnit);
+  } else {
+    const fromRate = conversionRates[category][fromUnit];
+    const toRate = conversionRates[category][toUnit];
+    result = (fromValue * fromRate) / toRate;
+  }
+
+  toValueInput.value = result.toFixed(6).replace(/\.?0+$/, '');
+  resultDisplay.textContent = `${fromValue} ${fromUnit} = ${result.toFixed(6).replace(/\.?0+$/, '')} ${toUnit}`;
+  resultDisplay.style.display = 'block';
+
+  // Track usage
+  addToHistory('محول الوحدات');
+}
+
+function convertTemperature(value, from, to) {
+  let celsius;
+
+  // Convert to Celsius first
+  switch(from) {
+    case 'درجة مئوية':
+      celsius = value;
+      break;
+    case 'درجة فهرنهايت':
+      celsius = (value - 32) * 5/9;
+      break;
+    case 'كلفن':
+      celsius = value - 273.15;
+      break;
+  }
+
+  // Convert from Celsius to target unit
+  switch(to) {
+    case 'درجة مئوية':
+      return celsius;
+    case 'درجة فهرنهايت':
+      return (celsius * 9/5) + 32;
+    case 'كلفن':
+      return celsius + 273.15;
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  changeCategory();
+});
+</script>
+
+</body>
+</html>

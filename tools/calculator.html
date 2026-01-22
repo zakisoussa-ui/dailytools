@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الحاسبة الذكية - DailyTools</title>
+  <meta name="description" content="حاسبة علمية متقدمة مع دوال رياضية وإمكانيات حسابية متنوعة - DailyTools">
+  <meta name="keywords" content="حاسبة, حاسبة علمية, دوال رياضية, حساب, DailyTools">
+  <meta property="og:title" content="الحاسبة الذكية - DailyTools">
+  <meta property="og:description" content="حاسبة علمية متقدمة مع دوال رياضية وإمكانيات حسابية متنوعة">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+      <ul class="nav-links">
+        <li><a href="../index.html" aria-label="الرئيسية">الرئيسية</a></li>
+        <li><a href="daily-tools.html" aria-label="الأدوات اليومية">الأدوات اليومية</a></li>
+        <li><a href="pdf-tools.html" aria-label="أدوات PDF">أدوات PDF</a></li>
+        <li><a href="text-tools.html" aria-label="أدوات النصوص">أدوات النصوص</a></li>
+        <li><a href="cv-tools.html" aria-label="أدوات السيرة الذاتية">أدوات السيرة الذاتية</a></li>
+        <li><a href="../contact.html" aria-label="اتصل بنا">اتصل بنا</a></li>
+        <li>
+          <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="تبديل وضع الظلام">
+            <span class="sr-only">تبديل وضع الظلام</span>
+            🌙
+          </button>
+        </li>
+      </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>🧮 الحاسبة الذكية</h1>
+  <p>إجراء العمليات الحسابية المعقدة بسهولة ودقة</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <div class="tool-page">
+      <h2>أدخل العمليات الحسابية</h2>
+      <p>استخدم الحاسبة لإجراء العمليات الرياضية المختلفة</p>
+
+      <div class="calculator-container">
+        <div class="input-group">
+          <input type="text" id="display" readonly placeholder="0">
+        </div>
+
+        <div class="history-section">
+          <h3>تاريخ العمليات</h3>
+          <div id="history" class="history-list"></div>
+          <button class="calc-btn clear-history" onclick="clearHistory()">مسح التاريخ</button>
+        </div>
+
+        <div class="buttons-group">
+          <!-- Scientific functions -->
+          <button class="calc-btn" onclick="appendToDisplay('Math.sin(')">sin</button>
+          <button class="calc-btn" onclick="appendToDisplay('Math.cos(')">cos</button>
+          <button class="calc-btn" onclick="appendToDisplay('Math.tan(')">tan</button>
+          <button class="calc-btn" onclick="appendToDisplay('Math.log(')">log</button>
+
+          <button class="calc-btn" onclick="appendToDisplay('Math.sqrt(')">√</button>
+          <button class="calc-btn" onclick="appendToDisplay('Math.PI')">π</button>
+          <button class="calc-btn" onclick="appendToDisplay('Math.E')">e</button>
+          <button class="calc-btn" onclick="appendToDisplay('Math.pow(')">^</button>
+
+          <!-- Basic operations -->
+          <button class="calc-btn" onclick="clearDisplay()">C</button>
+          <button class="calc-btn" onclick="deleteLast()">⌫</button>
+          <button class="calc-btn" onclick="appendToDisplay('(')">(</button>
+          <button class="calc-btn" onclick="appendToDisplay(')')">)</button>
+
+          <button class="calc-btn" onclick="appendToDisplay('7')">7</button>
+          <button class="calc-btn" onclick="appendToDisplay('8')">8</button>
+          <button class="calc-btn" onclick="appendToDisplay('9')">9</button>
+          <button class="calc-btn" onclick="appendToDisplay('/')">÷</button>
+
+          <button class="calc-btn" onclick="appendToDisplay('4')">4</button>
+          <button class="calc-btn" onclick="appendToDisplay('5')">5</button>
+          <button class="calc-btn" onclick="appendToDisplay('6')">6</button>
+          <button class="calc-btn" onclick="appendToDisplay('*')">×</button>
+
+          <button class="calc-btn" onclick="appendToDisplay('1')">1</button>
+          <button class="calc-btn" onclick="appendToDisplay('2')">2</button>
+          <button class="calc-btn" onclick="appendToDisplay('3')">3</button>
+          <button class="calc-btn" onclick="appendToDisplay('-')">−</button>
+
+          <button class="calc-btn zero-btn" onclick="appendToDisplay('0')">0</button>
+          <button class="calc-btn" onclick="appendToDisplay('.')">.</button>
+          <button class="calc-btn equal-btn" onclick="calculate()">=</button>
+          <button class="calc-btn" onclick="appendToDisplay('+')">+</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../about.html">حول الموقع</a></li>
+      <li><a href="../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+function appendToDisplay(value) {
+  const display = document.getElementById('display');
+  if (display.value === '0' && value !== '.') {
+    display.value = value;
+  } else {
+    display.value += value;
+  }
+}
+
+function clearDisplay() {
+  document.getElementById('display').value = '';
+}
+
+function deleteLast() {
+  const display = document.getElementById('display');
+  display.value = display.value.slice(0, -1);
+  if (display.value === '') {
+    display.value = '0';
+  }
+}
+
+function calculate() {
+  const display = document.getElementById('display');
+  try {
+    let expression = display.value;
+    // Replace π and e with Math constants
+    expression = expression.replace(/Math\.PI/g, Math.PI);
+    expression = expression.replace(/Math\.E/g, Math.E);
+    let result = eval(expression);
+    if (isNaN(result) || !isFinite(result)) {
+      display.value = 'خطأ';
+    } else {
+      display.value = result;
+    }
+  } catch (error) {
+    display.value = 'خطأ';
+  }
+}
+
+// Allow keyboard input
+document.addEventListener('keydown', function(event) {
+  const key = event.key;
+  if (key >= '0' && key <= '9') {
+    appendToDisplay(key);
+  } else if (key === '+' || key === '-' || key === '*' || key === '/' || key === '.') {
+    appendToDisplay(key);
+  } else if (key === 'Enter') {
+    calculate();
+  } else if (key === 'Backspace') {
+    deleteLast();
+  } else if (key === 'Escape') {
+    clearDisplay();
+  }
+});
+</script>
+
+<script src="../assets/js/main.js"></script>
+
+</body>
+</html>

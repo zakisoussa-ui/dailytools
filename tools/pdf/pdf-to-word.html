@@ -1,0 +1,144 @@
+PDF إلى Word: ارفع ملف PDF واضغط على "تحويل إلى Word" - سيتم تحويل الملف إلى مستند Word قابل للتعديل.
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>PDF to Word Converter – Free Online PDF to DOCX Tool</title>
+  <meta name="description" content="Convert PDF files to editable Word documents online for free. Fast PDF to Word converter without registration.">
+  <link rel="stylesheet" href="../../assets/css/main.css">
+
+  <!-- مكتبة PDF.js -->
+
+
+  <!-- مكتبة docx -->
+
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+    <ul class="nav-links">
+      <li><a href="index.html" title="العودة إلى أدوات PDF">⬅️ أدوات PDF</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+      <li><a href="../../index.html#tools">الأدوات</a></li>
+      <li><a href="../../contact.html">اتصل بنا</a></li>
+      <li><button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>PDF → Word</h1>
+  <p>حوّل ملفات PDF إلى مستند Word قابل للتعديل</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <div class="tool-page">
+      <h2>اختر ملف PDF</h2>
+      <p>سيتم تحويل الملف إلى صيغة Word (.docx)</p>
+
+
+
+      <!-- File Upload Area -->
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">اسحب وأفلت ملف PDF هنا أو انقر للاختيار</div>
+        <input type="file" id="pdfFile" accept="application/pdf">
+      </div>
+
+      <button class="btn" onclick="convertToWord()">
+        تحويل إلى Word
+      </button>
+
+      <!-- Loading Indicator -->
+      <div class="loading" id="loading">⏳ جاري المعالجة...</div>
+
+      <!-- Result Section -->
+      <div class="result" id="result">
+        <h3>تم التحويل بنجاح!</h3>
+        <p>يمكنك الآن تحميل ملف Word:</p>
+        <a href="#" class="download-btn" id="downloadBtn">تحميل ملف Word</a>
+      </div>
+
+      <p id="status" class="mt-15 text-gray"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../../about.html">حول الموقع</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+<script>
+  async function convertToWord() {
+    const fileInput = document.getElementById("pdfFile");
+    const status = document.getElementById("status");
+    const loading = document.getElementById("loading");
+
+    if (!fileInput.files.length) {
+      status.innerText = "❌ الرجاء اختيار ملف PDF";
+      return;
+    }
+
+    const file = fileInput.files[0];
+
+    // Validate file type
+    if (file.type !== 'application/pdf') {
+      status.innerText = "❌ الرجاء اختيار ملف PDF صالح";
+      return;
+    }
+
+    // Validate file size (max 10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      status.innerText = "❌ حجم الملف كبير جداً (الحد الأقصى 10 ميجابايت)";
+      return;
+    }
+
+    loading.style.display = "block";
+    status.innerText = "⏳ جاري رفع الملف...";
+
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const response = await fetch('http://localhost:5000/pdf-to-word', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'حدث خطأ في التحويل');
+      }
+
+      const result = await response.json();
+
+      // Set download link
+      const downloadBtn = document.getElementById("downloadBtn");
+      downloadBtn.href = result.download_url;
+      downloadBtn.download = result.filename;
+      document.getElementById("result").style.display = "block";
+
+      loading.style.display = "none";
+      status.innerText = "✅ تم التحويل إلى Word بنجاح";
+
+    } catch (err) {
+      loading.style.display = "none";
+      status.innerText = "❌ خطأ: " + err.message;
+    }
+  }
+  </script>
+  
+
+
+</body>
+</html>

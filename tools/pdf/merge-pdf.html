@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>Merge PDF Files – Combine PDF Online for Free</title>
+  <meta name="description" content="Merge multiple PDF files into one document online for free. Easy and fast PDF merger.">
+  <link rel="stylesheet" href="../../assets/css/main.css">
+
+  <!-- مكتبة pdf-lib -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+    <ul class="nav-links">
+      <li><a href="index.html" title="العودة إلى أدوات PDF">⬅️ أدوات PDF</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+      <li><a href="../../index.html#tools">الأدوات</a></li>
+      <li><a href="../../contact.html">اتصل بنا</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>دمج ملفات PDF</h1>
+  <p>ادمج عدة ملفات PDF في ملف واحد بسهولة</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <div class="tool-page">
+      <h2>اختر ملفات PDF</h2>
+      <p>يمكنك اختيار أكثر من ملف (ملفان على الأقل)</p>
+
+      <!-- File Upload Area -->
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">اسحب وأفلت ملفات PDF هنا أو انقر للاختيار</div>
+        <input type="file" id="pdfFiles" accept="application/pdf" multiple>
+      </div>
+
+      <button class="btn" onclick="mergePDFs()">
+        دمج الملفات
+      </button>
+
+      <!-- Loading Indicator -->
+      <div class="loading" id="loading">⏳ جاري الدمج...</div>
+
+      <!-- Result Section -->
+      <div class="result" id="result">
+        <h3>تم الدمج بنجاح!</h3>
+        <p>يمكنك الآن تحميل الملف المدمج:</p>
+        <a href="#" class="download-btn" id="downloadLink">تحميل الملف المدمج</a>
+      </div>
+
+      <p id="status" style="margin-top:15px;color:#555;"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../../about.html">حول الموقع</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+// Upload area functionality
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('pdfFiles');
+
+uploadArea.addEventListener('click', () => {
+  fileInput.click();
+});
+
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+  uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  const files = e.dataTransfer.files;
+  if (files.length > 0) {
+    fileInput.files = files;
+  }
+});
+
+async function mergePDFs() {
+  const files = document.getElementById("pdfFiles").files;
+  const loading = document.getElementById("loading");
+  const result = document.getElementById("result");
+  const downloadLink = document.getElementById("downloadLink");
+
+  if (files.length < 2) {
+    alert("❌ الرجاء اختيار ملفين PDF على الأقل");
+    return;
+  }
+
+  // Hide result, show loading
+  result.classList.remove('show');
+  loading.classList.add('show');
+
+  try {
+    const mergedPdf = await PDFLib.PDFDocument.create();
+
+    for (const file of files) {
+      const fileBytes = await file.arrayBuffer();
+      const pdf = await PDFLib.PDFDocument.load(fileBytes);
+      const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+      copiedPages.forEach(page => mergedPdf.addPage(page));
+    }
+
+    const mergedPdfBytes = await mergedPdf.save();
+    const blob = new Blob([mergedPdfBytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+
+    downloadLink.href = url;
+    downloadLink.download = 'merged.pdf';
+
+    loading.classList.remove('show');
+    result.classList.add('show');
+  } catch (error) {
+    loading.classList.remove('show');
+    alert("❌ حدث خطأ أثناء دمج الملفات: " + error.message);
+  }
+}
+</script>
+
+</body>
+</html>

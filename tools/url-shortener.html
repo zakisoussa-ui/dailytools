@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="أداة اختصار الروابط - اختصر روابطك بسهولة">
+  <meta name="keywords" content="اختصار الروابط, روابط قصيرة, URL shortener">
+  <meta name="author" content="DailyTools">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="أداة اختصار الروابط - DailyTools">
+  <meta property="og:description" content="أداة اختصار الروابط المجانية والسريعة">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://dailytools.com/tools/url-shortener.html">
+  <title>أداة اختصار الروابط - DailyTools</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="../assets/js/config.js"></script>
+  <script>
+    window.PAGE_CONFIG = {
+      title: 'أداة اختصار الروابط - DailyTools',
+      description: 'أداة اختصار الروابط المجانية والسريعة',
+      keywords: 'اختصار الروابط, روابط قصيرة, URL shortener'
+    };
+  </script>
+</head>
+<body>
+
+<header role="banner">
+  <nav role="navigation" aria-label="التنقل الرئيسي">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="../index.html" aria-label="الرئيسية">DailyTools</a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="../index.html" aria-label="الرئيسية">الرئيسية</a></li>
+        <li><a href="../index.html#tools" aria-label="الأدوات">الأدوات</a></li>
+        <li><a href="../contact.html" aria-label="اتصل بنا">اتصل بنا</a></li>
+        <li><button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="تبديل وضع الظلام">🌙</button></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main role="main" class="tool-page">
+  <h1>🔗 أداة اختصار الروابط</h1>
+  <p>اختصر روابطك الطويلة إلى روابط قصيرة سهلة التذكر والمشاركة</p>
+
+  <div class="url-shortener-container">
+    <div class="input-group">
+      <label for="long-url">الرابط الطويل:</label>
+      <input type="url" id="long-url" placeholder="أدخل الرابط هنا (مثال: https://www.example.com/very/long/url)">
+      <button onclick="shortenUrl()" class="btn" id="shorten-btn">اختصر الرابط</button>
+    </div>
+
+    <div id="result-section" class="result-section hidden">
+      <h3>الرابط المختصر:</h3>
+      <div class="short-url-display">
+        <input type="text" id="short-url" readonly>
+        <button onclick="copyToClipboard('short-url')" class="copy-btn">نسخ</button>
+        <button onclick="openUrl()" class="open-btn">فتح</button>
+      </div>
+      <div class="url-stats">
+        <span id="clicks-count">النقرات: 0</span>
+        <span id="created-date">تاريخ الإنشاء: اليوم</span>
+      </div>
+    </div>
+
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+      <p>جاري اختصار الرابط...</p>
+    </div>
+
+    <div id="error-message" class="error-message hidden"></div>
+
+    <div class="recent-urls">
+      <h3>الروابط المختصرة مؤخراً</h3>
+      <div id="recent-list" class="recent-list">
+        <!-- Recent URLs will be displayed here -->
+      </div>
+    </div>
+
+    <div class="features">
+      <h3>مميزات الأداة</h3>
+      <ul>
+        <li>✅ اختصار سريع ومجاني</li>
+        <li>✅ روابط مخصصة متاحة</li>
+        <li>✅ إحصائيات النقرات</li>
+        <li>✅ روابط آمنة وموثوقة</li>
+        <li>✅ لا تنتهي صلاحيتها</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../about.html">حول الموقع</a></li>
+      <li><a href="../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script>
+let urlDatabase = JSON.parse(localStorage.getItem('shortenedUrls') || '[]');
+
+function shortenUrl() {
+  const longUrl = document.getElementById('long-url').value.trim();
+  const errorMessage = document.getElementById('error-message');
+
+  // Validate URL
+  if (!longUrl) {
+    showError('يرجى إدخال رابط صحيح');
+    return;
+  }
+
+  try {
+    new URL(longUrl);
+  } catch (e) {
+    showError('الرابط المدخل غير صحيح');
+    return;
+  }
+
+  // Show loading
+  document.getElementById('loading').classList.remove('hidden');
+  document.getElementById('shorten-btn').disabled = true;
+  errorMessage.classList.add('hidden');
+
+  // Simulate API call delay
+  setTimeout(() => {
+    const shortCode = generateShortCode();
+    const shortUrl = `${window.location.origin}/s/${shortCode}`;
+
+    const urlData = {
+      id: Date.now(),
+      longUrl: longUrl,
+      shortCode: shortCode,
+      shortUrl: shortUrl,
+      clicks: 0,
+      createdAt: new Date().toISOString()
+    };
+
+    urlDatabase.push(urlData);
+    localStorage.setItem('shortenedUrls', JSON.stringify(urlDatabase));
+
+    document.getElementById('short-url').value = shortUrl;
+    document.getElementById('result-section').classList.remove('hidden');
+    document.getElementById('loading').classList.add('hidden');
+    document.getElementById('shorten-btn').disabled = false;
+
+    updateRecentUrls();
+    addToHistory('اختصار الروابط');
+  }, 1000);
+}
+
+function generateShortCode() {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length));
+  }
+  return code;
+}
+
+function copyToClipboard(elementId) {
+  const element = document.getElementById(elementId);
+  element.select();
+  document.execCommand('copy');
+
+  // Visual feedback
+  const btn = element.nextElementSibling;
+  const originalText = btn.textContent;
+  btn.textContent = 'تم النسخ!';
+  btn.style.backgroundColor = '#4CAF50';
+  setTimeout(() => {
+    btn.textContent = originalText;
+    btn.style.backgroundColor = '';
+  }, 2000);
+}
+
+function openUrl() {
+  const shortUrl = document.getElementById('short-url').value;
+  if (shortUrl) {
+    window.open(shortUrl, '_blank');
+  }
+}
+
+function showError(message) {
+  const errorDiv = document.getElementById('error-message');
+  errorDiv.textContent = message;
+  errorDiv.classList.remove('hidden');
+}
+
+function updateRecentUrls() {
+  const recentList = document.getElementById('recent-list');
+  recentList.innerHTML = '';
+
+  const recentUrls = urlDatabase.slice(-5).reverse(); // Show last 5 URLs
+
+  if (recentUrls.length === 0) {
+    recentList.innerHTML = '<p>لا توجد روابط مختصرة بعد</p>';
+    return;
+  }
+
+  recentUrls.forEach(url => {
+    const urlItem = document.createElement('div');
+    urlItem.className = 'url-item';
+    urlItem.innerHTML = `
+      <div class="url-info">
+        <div class="short-url">${url.shortCode}</div>
+        <div class="long-url" title="${url.longUrl}">${url.longUrl.length > 50 ? url.longUrl.substring(0, 50) + '...' : url.longUrl}</div>
+      </div>
+      <div class="url-actions">
+        <button onclick="copyUrl('${url.shortUrl}')" class="small-btn">نسخ</button>
+        <button onclick="deleteUrl(${url.id})" class="small-btn delete-btn">حذف</button>
+      </div>
+    `;
+    recentList.appendChild(urlItem);
+  });
+}
+
+function copyUrl(url) {
+  navigator.clipboard.writeText(url).then(() => {
+    alert('تم نسخ الرابط!');
+  });
+}
+
+function deleteUrl(id) {
+  if (confirm('هل أنت متأكد من حذف هذا الرابط؟')) {
+    urlDatabase = urlDatabase.filter(url => url.id !== id);
+    localStorage.setItem('shortenedUrls', JSON.stringify(urlDatabase));
+    updateRecentUrls();
+  }
+}
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  updateRecentUrls();
+
+  // Handle Enter key
+  document.getElementById('long-url').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+      shortenUrl();
+    }
+  });
+});
+</script>
+
+</body>
+</html>

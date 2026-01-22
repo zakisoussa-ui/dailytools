@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تقسيم ملفات PDF - DailyTools</title>
+  <meta name="description" content="قسم ملفات PDF إلى أجزاء منفصلة بناءً على نطاقات الصفحات. أداة مجانية وسريعة.">
+  <link rel="stylesheet" href="../../assets/css/main.css">
+
+  <!-- مكتبة pdf-lib -->
+  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+    <ul class="nav-links">
+      <li><a href="index.html" title="العودة إلى أدوات PDF">⬅️ أدوات PDF</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+      <li><a href="../../index.html#tools">الأدوات</a></li>
+      <li><a href="../../contact.html">اتصل بنا</a></li>
+      <li><button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>تقسيم PDF</h1>
+  <p>قسم ملف PDF إلى أجزاء منفصلة بناءً على نطاقات الصفحات</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <div class="tool-page">
+      <h2>اختر ملف PDF</h2>
+      <p>ارفع ملف PDF وسيتم تقسيمه حسب النطاقات المحددة</p>
+
+      <!-- File Upload Area -->
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">اسحب وأفلت ملف PDF هنا أو انقر للاختيار</div>
+        <input type="file" id="pdfFile" accept="application/pdf">
+      </div>
+
+      <div style="margin:20px 0;">
+        <label for="pageRanges">نطاقات الصفحات (مثال: 1-5,6-10):</label>
+        <input type="text" id="pageRanges" placeholder="1-5,6-10" style="width:100%;padding:10px;margin:10px 0;">
+      </div>
+
+      <button class="btn" onclick="splitPDF()">
+        تقسيم الملف
+      </button>
+
+      <!-- Loading Indicator -->
+      <div class="loading" id="loading">⏳ جاري التقسيم...</div>
+
+      <!-- Result Section -->
+      <div class="result" id="result">
+        <h3>تم التقسيم بنجاح!</h3>
+        <div id="downloadLinks"></div>
+      </div>
+
+      <p id="status" style="margin-top:15px;color:#555;"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../../about.html">حول الموقع</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+// Upload area functionality
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('pdfFile');
+
+uploadArea.addEventListener('click', () => {
+  fileInput.click();
+});
+
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+  uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  const files = e.dataTransfer.files;
+  if (files.length > 0 && files[0].type === 'application/pdf') {
+    fileInput.files = files;
+    document.getElementById('status').innerHTML = `تم اختيار الملف: ${files[0].name}`;
+  } else {
+    document.getElementById('status').innerHTML = '❌ يرجى سحب ملف PDF فقط';
+  }
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length > 0) {
+    document.getElementById('status').innerHTML = `تم اختيار الملف: ${fileInput.files[0].name}`;
+  }
+});
+
+function parsePageRanges(rangesStr) {
+  const ranges = [];
+  const parts = rangesStr.split(',');
+  for (const part of parts) {
+    const [start, end] = part.trim().split('-').map(n => parseInt(n) - 1); // 0-based
+    if (isNaN(start)) continue;
+    ranges.push({ start, end: isNaN(end) ? start : end });
+  }
+  return ranges;
+}
+
+async function splitPDF() {
+  const file = document.getElementById("pdfFile").files[0];
+  const rangesStr = document.getElementById("pageRanges").value;
+  const status = document.getElementById("status");
+  const loading = document.getElementById("loading");
+  const result = document.getElementById("result");
+  const downloadLinks = document.getElementById("downloadLinks");
+
+  if (!file) {
+    status.innerHTML = "❌ الرجاء اختيار ملف PDF أولًا";
+    return;
+  }
+
+  if (!rangesStr.trim()) {
+    status.innerHTML = "❌ الرجاء إدخال نطاقات الصفحات";
+    return;
+  }
+
+  const ranges = parsePageRanges(rangesStr);
+  if (ranges.length === 0) {
+    status.innerHTML = "❌ تنسيق نطاقات الصفحات غير صحيح";
+    return;
+  }
+
+  status.innerHTML = "";
+  loading.classList.add('show');
+  result.classList.remove('show');
+  downloadLinks.innerHTML = "";
+
+  try {
+    const fileReader = new FileReader();
+    fileReader.onload = async function() {
+      const typedarray = new Uint8Array(this.result);
+      const pdfDoc = await PDFLib.PDFDocument.load(typedarray);
+      const numPages = pdfDoc.getPageCount();
+
+      for (let i = 0; i < ranges.length; i++) {
+        const range = ranges[i];
+        const newPdf = await PDFLib.PDFDocument.create();
+
+        for (let pageIndex = range.start; pageIndex <= range.end && pageIndex < numPages; pageIndex++) {
+          const [copiedPage] = await newPdf.copyPages(pdfDoc, [pageIndex]);
+          newPdf.addPage(copiedPage);
+        }
+
+        const newPdfBytes = await newPdf.save();
+        const blob = new Blob([newPdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `split-${i + 1}.pdf`;
+        link.className = 'download-btn';
+        link.innerHTML = `تحميل الجزء ${i + 1} (صفحات ${range.start + 1}-${range.end + 1})`;
+        downloadLinks.appendChild(link);
+        downloadLinks.appendChild(document.createElement('br'));
+      }
+
+      loading.classList.remove('show');
+      result.classList.add('show');
+    };
+
+    fileReader.readAsArrayBuffer(file);
+  } catch (error) {
+    loading.classList.remove('show');
+    status.innerHTML = "❌ حدث خطأ أثناء التقسيم: " + error.message;
+  }
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  const toggleBtn = document.querySelector('.dark-mode-toggle');
+  if (document.body.classList.contains('dark-mode')) {
+    toggleBtn.innerHTML = '☀️';
+  } else {
+    toggleBtn.innerHTML = '🌙';
+  }
+  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+
+// Load dark mode preference on page load
+document.addEventListener('DOMContentLoaded', function() {
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.querySelector('.dark-mode-toggle').innerHTML = '☀️';
+  }
+});
+</script>
+
+</body>
+</html>

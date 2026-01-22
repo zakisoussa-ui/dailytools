@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="تحويل النص إلى كلام - استمع إلى النصوص بصوت عالي">
+  <meta name="keywords" content="تحويل النص إلى كلام, text to speech, TTS, صوتي">
+  <meta name="author" content="DailyTools">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="تحويل النص إلى كلام - DailyTools">
+  <meta property="og:description" content="أداة تحويل النص إلى كلام مجانية وسهلة الاستخدام">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://dailytools.com/tools/text-to-speech.html">
+  <title>تحويل النص إلى كلام - DailyTools</title>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script src="../assets/js/config.js"></script>
+  <script>
+    window.PAGE_CONFIG = {
+      title: 'تحويل النص إلى كلام - DailyTools',
+      description: 'أداة تحويل النص إلى كلام مجانية وسهلة الاستخدام',
+      keywords: 'تحويل النص إلى كلام, text to speech, TTS, صوتي'
+    };
+  </script>
+</head>
+<body>
+
+<header role="banner">
+  <nav role="navigation" aria-label="التنقل الرئيسي">
+    <div class="nav-container">
+      <div class="nav-logo">
+        <a href="../index.html" aria-label="الرئيسية">DailyTools</a>
+      </div>
+      <ul class="nav-links">
+        <li><a href="../index.html" aria-label="الرئيسية">الرئيسية</a></li>
+        <li><a href="../index.html#tools" aria-label="الأدوات">الأدوات</a></li>
+        <li><a href="../contact.html" aria-label="اتصل بنا">اتصل بنا</a></li>
+        <li><button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="تبديل وضع الظلام">🌙</button></li>
+      </ul>
+    </div>
+  </nav>
+</header>
+
+<main role="main" class="tool-page">
+  <h1>🔊 تحويل النص إلى كلام</h1>
+  <p>حول النصوص إلى كلام واستمع إليها بأصوات مختلفة</p>
+
+  <div class="tts-container">
+    <div class="input-section">
+      <label for="text-input">أدخل النص:</label>
+      <textarea id="text-input" placeholder="اكتب النص الذي تريد تحويله إلى كلام هنا..." rows="6"></textarea>
+      <div class="input-controls">
+        <button onclick="clearText()" class="btn secondary">مسح</button>
+        <span id="char-count">0 حرف</span>
+      </div>
+    </div>
+
+    <div class="voice-controls">
+      <div class="control-group">
+        <label for="voice-select">الصوت:</label>
+        <select id="voice-select"></select>
+      </div>
+
+      <div class="control-group">
+        <label for="rate-slider">السرعة: <span id="rate-value">1.0</span></label>
+        <input type="range" id="rate-slider" min="0.1" max="2" step="0.1" value="1">
+      </div>
+
+      <div class="control-group">
+        <label for="pitch-slider">النبرة: <span id="pitch-value">1.0</span></label>
+        <input type="range" id="pitch-slider" min="0" max="2" step="0.1" value="1">
+      </div>
+
+      <div class="control-group">
+        <label for="volume-slider">الصوت: <span id="volume-value">1.0</span></label>
+        <input type="range" id="volume-slider" min="0" max="1" step="0.1" value="1">
+      </div>
+    </div>
+
+    <div class="playback-controls">
+      <button onclick="speak()" class="btn play-btn" id="speak-btn">🔊 تشغيل</button>
+      <button onclick="pause()" class="btn pause-btn" id="pause-btn" disabled>⏸️ إيقاف مؤقت</button>
+      <button onclick="stop()" class="btn stop-btn" id="stop-btn" disabled>⏹️ إيقاف</button>
+    </div>
+
+    <div id="status-message" class="status-message hidden"></div>
+
+    <div class="features">
+      <h3>مميزات الأداة</h3>
+      <ul>
+        <li>✅ تحويل النص إلى كلام بجودة عالية</li>
+        <li>✅ دعم أصوات متعددة</li>
+        <li>✅ تحكم في السرعة والنبرة والصوت</li>
+        <li>✅ يعمل بدون اتصال بالإنترنت</li>
+        <li>✅ دعم اللغات المتعددة</li>
+      </ul>
+    </div>
+
+    <div class="supported-languages">
+      <h3>اللغات المدعومة</h3>
+      <p>تعتمد اللغات المتاحة على نظام التشغيل والمتصفح المستخدم</p>
+      <div id="languages-list" class="languages-list">
+        <!-- Languages will be populated by JavaScript -->
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../about.html">حول الموقع</a></li>
+      <li><a href="../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script src="../assets/js/main.js"></script>
+<script>
+let synth = window.speechSynthesis;
+let voices = [];
+let currentUtterance = null;
+
+function populateVoiceList() {
+  voices = synth.getVoices();
+  const voiceSelect = document.getElementById('voice-select');
+
+  voiceSelect.innerHTML = '';
+
+  voices.forEach((voice, index) => {
+    const option = document.createElement('option');
+    option.value = index;
+    option.textContent = `${voice.name} (${voice.lang})`;
+
+    if (voice.default) {
+      option.textContent += ' -- DEFAULT';
+    }
+
+    voiceSelect.appendChild(option);
+  });
+
+  // Populate languages list
+  const languages = [...new Set(voices.map(voice => voice.lang))];
+  const languagesList = document.getElementById('languages-list');
+  languagesList.innerHTML = '';
+
+  languages.forEach(lang => {
+    const langDiv = document.createElement('div');
+    langDiv.className = 'language-item';
+    langDiv.textContent = lang;
+    languagesList.appendChild(langDiv);
+  });
+}
+
+function speak() {
+  const text = document.getElementById('text-input').value.trim();
+
+  if (!text) {
+    showStatus('يرجى إدخال نص للتحويل', 'error');
+    return;
+  }
+
+  if (synth.speaking) {
+    showStatus('التشغيل جاري بالفعل', 'warning');
+    return;
+  }
+
+  const utterance = new SpeechSynthesisUtterance(text);
+
+  const voiceIndex = document.getElementById('voice-select').value;
+  if (voices[voiceIndex]) {
+    utterance.voice = voices[voiceIndex];
+  }
+
+  utterance.rate = document.getElementById('rate-slider').value;
+  utterance.pitch = document.getElementById('pitch-slider').value;
+  utterance.volume = document.getElementById('volume-slider').value;
+
+  utterance.onstart = () => {
+    showStatus('جاري التشغيل...', 'info');
+    document.getElementById('speak-btn').disabled = true;
+    document.getElementById('pause-btn').disabled = false;
+    document.getElementById('stop-btn').disabled = false;
+  };
+
+  utterance.onend = () => {
+    showStatus('انتهى التشغيل', 'success');
+    resetControls();
+  };
+
+  utterance.onerror = (event) => {
+    showStatus('حدث خطأ أثناء التشغيل', 'error');
+    resetControls();
+  };
+
+  currentUtterance = utterance;
+  synth.speak(utterance);
+
+  // Track usage
+  addToHistory('تحويل النص إلى كلام');
+}
+
+function pause() {
+  if (synth.speaking && !synth.paused) {
+    synth.pause();
+    document.getElementById('pause-btn').textContent = '▶️ استئناف';
+    showStatus('تم الإيقاف المؤقت', 'info');
+  } else if (synth.paused) {
+    synth.resume();
+    document.getElementById('pause-btn').textContent = '⏸️ إيقاف مؤقت';
+    showStatus('تم الاستئناف', 'info');
+  }
+}
+
+function stop() {
+  synth.cancel();
+  resetControls();
+  showStatus('تم الإيقاف', 'info');
+}
+
+function resetControls() {
+  document.getElementById('speak-btn').disabled = false;
+  document.getElementById('pause-btn').disabled = true;
+  document.getElementById('stop-btn').disabled = true;
+  document.getElementById('pause-btn').textContent = '⏸️ إيقاف مؤقت';
+}
+
+function clearText() {
+  document.getElementById('text-input').value = '';
+  updateCharCount();
+}
+
+function updateCharCount() {
+  const text = document.getElementById('text-input').value;
+  document.getElementById('char-count').textContent = text.length + ' حرف';
+}
+
+function showStatus(message, type) {
+  const statusDiv = document.getElementById('status-message');
+  statusDiv.textContent = message;
+  statusDiv.className = `status-message ${type}`;
+  statusDiv.classList.remove('hidden');
+
+  setTimeout(() => {
+    statusDiv.classList.add('hidden');
+  }, 3000);
+}
+
+// Update slider values
+document.getElementById('rate-slider').addEventListener('input', function() {
+  document.getElementById('rate-value').textContent = this.value;
+});
+
+document.getElementById('pitch-slider').addEventListener('input', function() {
+  document.getElementById('pitch-value').textContent = this.value;
+});
+
+document.getElementById('volume-slider').addEventListener('input', function() {
+  document.getElementById('volume-value').textContent = this.value;
+});
+
+// Update character count
+document.getElementById('text-input').addEventListener('input', updateCharCount);
+
+// Initialize
+document.addEventListener('DOMContentLoaded', function() {
+  populateVoiceList();
+
+  // Some browsers load voices asynchronously
+  if (speechSynthesis.onvoiceschanged !== undefined) {
+    speechSynthesis.onvoiceschanged = populateVoiceList;
+  }
+
+  updateCharCount();
+});
+</script>
+
+</body>
+</html>

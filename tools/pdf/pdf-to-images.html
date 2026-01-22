@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>تحويل PDF إلى صور</title>
+  <link rel="stylesheet" href="../../assets/css/main.css">
+
+  <!-- مكتبة PDF.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+    <ul class="nav-links">
+      <li><a href="index.html" title="العودة إلى أدوات PDF">⬅️ أدوات PDF</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+      <li><a href="../../index.html#tools">الأدوات</a></li>
+      <li><a href="../../contact.html">اتصل بنا</a></li>
+      <li><button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>PDF → صور</h1>
+  <p>حوّل صفحات PDF إلى صور بسهولة</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <div class="tool-page">
+      <h2>اختر ملف PDF</h2>
+      <p>ارفع ملف PDF وسيتم تحويل صفحاته إلى صور عالية الجودة</p>
+
+      <!-- File Upload Area -->
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">📄</div>
+        <div class="upload-text">اسحب وأفلت ملف PDF هنا أو انقر للاختيار</div>
+        <input type="file" id="pdfFile" accept="application/pdf">
+      </div>
+
+      <button class="btn" onclick="convertPDF()">
+        تحويل إلى صور
+      </button>
+
+      <!-- Loading Indicator -->
+      <div class="loading" id="loading">⏳ جاري المعالجة...</div>
+
+      <!-- Result Section -->
+      <div class="result" id="result">
+        <h3>النتائج</h3>
+        <div id="imagesContainer"></div>
+      </div>
+
+      <p id="status" class="mt-15 text-gray"></p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../../about.html">حول الموقع</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// Drag and drop functionality
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('pdfFile');
+
+uploadArea.addEventListener('click', () => {
+  fileInput.click();
+});
+
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.classList.add('dragover');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+  uploadArea.classList.remove('dragover');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('dragover');
+  const files = e.dataTransfer.files;
+  if (files.length > 0 && files[0].type === 'application/pdf') {
+    fileInput.files = files;
+    // Trigger the convert function or show file name
+    document.getElementById('status').innerHTML = `تم اختيار الملف: ${files[0].name}`;
+  } else {
+    document.getElementById('status').innerHTML = '❌ يرجى سحب ملف PDF فقط';
+  }
+});
+
+fileInput.addEventListener('change', () => {
+  if (fileInput.files.length > 0) {
+    document.getElementById('status').innerHTML = `تم اختيار الملف: ${fileInput.files[0].name}`;
+  }
+});
+
+async function convertPDF() {
+  const file = document.getElementById("pdfFile").files[0];
+  const status = document.getElementById("status");
+  const loading = document.getElementById("loading");
+  const result = document.getElementById("result");
+  const imagesContainer = document.getElementById("imagesContainer");
+
+  if (!file) {
+    status.innerHTML = "❌ الرجاء اختيار ملف PDF أولًا";
+    return;
+  }
+
+  status.innerHTML = "";
+  loading.style.display = "block";
+  result.style.display = "none";
+  imagesContainer.innerHTML = "";
+
+  try {
+    const fileReader = new FileReader();
+    fileReader.onload = async function() {
+      const typedarray = new Uint8Array(this.result);
+      const pdf = await pdfjsLib.getDocument(typedarray).promise;
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const scale = 2.0;
+        const viewport = page.getViewport({scale: scale});
+
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+
+        const renderContext = {
+          canvasContext: context,
+          viewport: viewport
+        };
+        await page.render(renderContext).promise;
+
+        const img = document.createElement('img');
+        img.src = canvas.toDataURL();
+        img.style.maxWidth = '100%';
+        img.style.marginBottom = '10px';
+
+        const downloadBtn = document.createElement('a');
+        downloadBtn.href = img.src;
+        downloadBtn.download = `page-${pageNum}.png`;
+        downloadBtn.className = 'download-btn';
+        downloadBtn.innerHTML = 'تحميل الصورة';
+
+        const div = document.createElement('div');
+        div.appendChild(img);
+        div.appendChild(downloadBtn);
+        imagesContainer.appendChild(div);
+      }
+
+      loading.style.display = "none";
+      result.style.display = "block";
+    };
+    fileReader.readAsArrayBuffer(file);
+  } catch (error) {
+    loading.style.display = "none";
+    status.innerHTML = "❌ حدث خطأ أثناء المعالجة: " + error.message;
+  }
+}
+
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  const toggleBtn = document.querySelector('.dark-mode-toggle');
+  if (document.body.classList.contains('dark-mode')) {
+    toggleBtn.innerHTML = '☀️';
+  } else {
+    toggleBtn.innerHTML = '🌙';
+  }
+  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+
+// Load dark mode preference on page load
+document.addEventListener('DOMContentLoaded', function() {
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.querySelector('.dark-mode-toggle').innerHTML = '☀️';
+  }
+});
+</script>
+</body>
+</html>

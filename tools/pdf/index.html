@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>PDF Tools Online – Free PDF Tools to Convert, Merge and Compress</title>
+  <meta name="description" content="Free online PDF tools to convert PDF to Word, merge PDF files, convert PDF to images and more. Easy, fast and no registration required.">
+  <link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+    <ul class="nav-links">
+      <li><a href="../../index.html">الرئيسية</a></li>
+      <li><a href="../../index.html#tools">الأدوات</a></li>
+      <li><a href="../../contact.html">اتصل بنا</a></li>
+      <li><button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>أدوات PDF أونلاين</h1>
+  <p>كل ما تحتاجه للتعامل مع ملفات PDF في مكان واحد</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <h2>📄 أدوات PDF المتاحة</h2>
+    <div class="tools-grid">
+      <div class="tool-box">
+        <div class="icon">🖼️</div>
+        <h3>PDF → صور</h3>
+        <p>تحويل صفحات PDF إلى صور عالية الجودة</p>
+        <a href="pdf-to-images.html" class="btn">استخدام</a>
+      </div>
+
+      <div class="tool-box">
+        <div class="icon">📄</div>
+        <h3>PDF → نص</h3>
+        <p>استخراج النص من ملفات PDF</p>
+        <a href="pdf-to-text.html" class="btn">استخدام</a>
+      </div>
+
+      <div class="tool-box">
+        <div class="icon">📝</div>
+        <h3>PDF → Word</h3>
+        <p>تحويل PDF إلى ملف Word قابل للتعديل</p>
+        <a href="pdf-to-word.html" class="btn">استخدام</a>
+      </div>
+
+      <div class="tool-box">
+        <div class="icon">📎</div>
+        <h3>دمج PDF</h3>
+        <p>دمج عدة ملفات PDF في ملف واحد</p>
+        <a href="merge-pdf.html" class="btn">استخدام</a>
+      </div>
+
+      <div class="tool-box">
+        <div class="icon">🗜️</div>
+        <h3>ضغط PDF</h3>
+        <p>تقليل حجم ملفات PDF بدون فقدان الجودة</p>
+        <a href="compress-pdf.html" class="btn">استخدام</a>
+      </div>
+
+      <div class="tool-box">
+        <div class="icon">✂️</div>
+        <h3>تقسيم PDF</h3>
+        <p>تقسيم ملف PDF إلى أجزاء منفصلة</p>
+        <a href="split-pdf.html" class="btn">استخدام</a>
+      </div>
+    </div>
+  </section>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../../about.html">حول الموقع</a></li>
+      <li><a href="../../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+function toggleDarkMode() {
+  document.body.classList.toggle('dark-mode');
+  const toggleBtn = document.querySelector('.dark-mode-toggle');
+  if (document.body.classList.contains('dark-mode')) {
+    toggleBtn.innerHTML = '☀️';
+  } else {
+    toggleBtn.innerHTML = '🌙';
+  }
+  localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+}
+
+// Load dark mode preference on page load
+document.addEventListener('DOMContentLoaded', function() {
+  if (localStorage.getItem('darkMode') === 'true') {
+    document.body.classList.add('dark-mode');
+    document.querySelector('.dark-mode-toggle').innerHTML = '☀️';
+  }
+});
+</script>
+
+</body>
+</html>

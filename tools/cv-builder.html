@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>منشئ السيرة الذاتية - DailyTools</title>
+  <meta name="description" content="أنشئ سيرة ذاتية احترافية بسهولة وسرعة مع تصميم عصري وتحميل PDF">
+  <meta name="keywords" content="سيرة ذاتية, CV, منشئ سيرة ذاتية, PDF, DailyTools">
+  <meta property="og:title" content="منشئ السيرة الذاتية - DailyTools">
+  <meta property="og:description" content="أنشئ سيرة ذاتية احترافية بسهولة وسرعة">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="../assets/css/main.css">
+
+  <link rel="stylesheet" href="../assets/css/cv-builder-enhancements.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="nav-container">
+    <div class="nav-logo">DailyTools</div>
+    <ul class="nav-links">
+      <li><a href="../index.html">الرئيسية</a></li>
+      <li><a href="../index.html#tools">الأدوات</a></li>
+      <li><a href="../about.html">حول الموقع</a></li>
+      <li><a href="../contact.html">اتصل بنا</a></li>
+      <li><button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙</button></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <h1>📄 منشئ السيرة الذاتية</h1>
+  <p>أنشئ سيرة ذاتية احترافية بتصميم عصري وجذاب مع إمكانية التحميل كملف PDF</p>
+</section>
+
+<main class="home-container">
+  <section class="section">
+    <div class="tool-page cv-builder-page">
+      <h2>📄 أداة بناء السيرة الذاتية المهنية</h2>
+      <p>أنشئ سيرة ذاتية احترافية بتصميم عصري مع معاينة فورية وتحميل PDF</p>
+
+      <div class="cv-builder-container">
+        <!-- Usage Guide Modal -->
+        <div id="usageGuideModal" class="modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>📚 دليل استخدام أداة السيرة الذاتية</h3>
+              <button class="modal-close" onclick="closeUsageGuide()">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div class="guide-section">
+                <h4>🚀 كيفية البدء</h4>
+                <p>املأ المعلومات خطوة بخطوة. يمكنك حفظ المسودة في أي وقت والعودة لاحقاً.</p>
+              </div>
+              <div class="guide-section">
+                <h4>💡 نصائح مهمة</h4>
+                <ul>
+                  <li>استخدم زر "أضف مثال" لرؤية أمثلة جاهزة</li>
+                  <li>اضغط Ctrl+S لحفظ المسودة</li>
+                  <li>يمكنك مسح أي حقل باستخدام زر المسح</li>
+                  <li>جرب القوالب المختلفة لرؤية المعاينة فوراً</li>
+                </ul>
+              </div>
+              <div class="guide-section">
+                <h4>⌨️ اختصارات لوحة المفاتيح</h4>
+                <ul>
+                  <li><kbd>Ctrl+S</kbd> - حفظ المسودة</li>
+                  <li><kbd>Ctrl+Z</kbd> - تراجع</li>
+                  <li><kbd>Ctrl+Y</kbd> - إعادة</li>
+                  <li><kbd>Ctrl+P</kbd> - طباعة</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cv-form">
+          <div class="form-header">
+            <div class="form-progress">
+              <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 25%"></div>
+              </div>
+              <div class="progress-step active" data-step="1">
+                <span class="step-number">1</span>
+                <span class="step-label">المعلومات الشخصية</span>
+              </div>
+              <div class="progress-step" data-step="2">
+                <span class="step-number">2</span>
+                <span class="step-label">التعليم والخبرة</span>
+              </div>
+              <div class="progress-step" data-step="3">
+                <span class="step-number">3</span>
+                <span class="step-label">المهارات والمشاريع</span>
+              </div>
+              <div class="progress-step" data-step="4">
+                <span class="step-number">4</span>
+                <span class="step-label">اللغات والمراجع</span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-sm btn-outline" onclick="showUsageGuide()">
+                <span>❓</span> دليل الاستخدام
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="saveDraft()">
+                <span>💾</span> حفظ المسودة
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="loadDraft()">
+                <span>📂</span> تحميل المسودة
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="exportData()">
+                <span>📤</span> تصدير البيانات
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="importData()">
+                <span>📥</span> استيراد البيانات
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="resetForm()">
+                <span>🔄</span> إعادة تعيين
+              </button>
+            </div>
+          </div>
+
+          <form id="cvForm" class="cv-form-content">
+            <!-- Step 1: Personal Information -->
+            <div class="form-step active" id="step1">
+              <div class="form-section">
+                <h3>📋 المعلومات الشخصية</h3>
+
+                <div class="input-row">
+                  <div class="input-group">
+                    <label for="fullName">الاسم الكامل *</label>
+                    <input type="text" id="fullName" placeholder="أدخل اسمك الكامل" required>
+                    <div class="input-error">هذا الحقل مطلوب</div>
+                  </div>
+
+                  <div class="input-group">
+                    <label for="jobTitle">المسمى الوظيفي</label>
+                    <input type="text" id="jobTitle" placeholder="مثال: مطور ويب أو مهندس برمجيات">
+                  </div>
+                </div>
+
+                <div class="input-row">
+                  <div class="input-group">
+                    <label for="email">البريد الإلكتروني *</label>
+                    <input type="email" id="email" placeholder="example@email.com" required>
+                    <div class="input-error">يرجى إدخال بريد إلكتروني صحيح</div>
+                  </div>
+
+                  <div class="input-group">
+                    <label for="phone">رقم الهاتف *</label>
+                    <input type="tel" id="phone" placeholder="+966 50 123 4567" required>
+                    <div class="input-error">هذا الحقل مطلوب</div>
+                  </div>
+                </div>
+
+                <div class="input-group">
+                  <label for="address">العنوان</label>
+                  <input type="text" id="address" placeholder="المدينة، الدولة">
+                </div>
+
+                <div class="input-group">
+                  <label for="summary">الملخص المهني</label>
+                  <textarea id="summary" placeholder="اكتب ملخصاً موجزاً عن خبراتك ومهاراتك (3-5 جمل)" rows="4" maxlength="500"></textarea>
+                  <div class="char-count"><span id="summaryCount">0</span>/500 حرف</div>
+                </div>
+
+                <div class="form-navigation">
+                  <button type="button" class="btn btn-secondary next-step">التالي <span>→</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 2: Education & Experience -->
+            <div class="form-step" id="step2">
+              <div class="form-section">
+                <h3>🎓 التعليم والخبرة</h3>
+
+                <div class="input-group">
+                  <div class="input-header">
+                    <label for="education">التعليم والمؤهلات</label>
+                    <div class="input-actions">
+                      <button type="button" class="btn-icon" onclick="addExample('education')" title="أضف مثال">
+                        <span>💡</span>
+                      </button>
+                      <button type="button" class="btn-icon" onclick="clearField('education')" title="مسح الحقل">
+                        <span>🗑️</span>
+                      </button>
+                    </div>
+                  </div>
+                  <textarea id="education" placeholder="مثال:
+• بكالوريوس علوم الحاسب - جامعة الملك سعود (2018-2022)
+• الثانوية العامة - مدرسة الأمل (2014-2018)
+• دورات تدريبية: React.js, Node.js" rows="5"></textarea>
+                </div>
+
+                <div class="input-group">
+                  <div class="input-header">
+                    <label for="experience">الخبرة المهنية</label>
+                    <div class="input-actions">
+                      <button type="button" class="btn-icon" onclick="addExample('experience')" title="أضف مثال">
+                        <span>💡</span>
+                      </button>
+                      <button type="button" class="btn-icon" onclick="clearField('experience')" title="مسح الحقل">
+                        <span>🗑️</span>
+                      </button>
+                    </div>
+                  </div>
+                  <textarea id="experience" placeholder="مثال:
+• مطور ويب كامل - شركة XYZ (2022-الآن)
+  - تطوير تطبيقات الويب باستخدام React وNode.js
+  - تحسين أداء الموقع بنسبة 40%
+  - قيادة فريق من 3 مطورين
+
+• مطور مبتدئ - شركة ABC (2020-2022)
+  - تطوير واجهات المستخدم باستخدام HTML/CSS/JavaScript
+  - صيانة وتحديث قواعد البيانات" rows="8"></textarea>
+                </div>
+
+                <div class="form-navigation">
+                  <button type="button" class="btn btn-outline prev-step"><span>←</span> السابق</button>
+                  <button type="button" class="btn btn-secondary next-step">التالي <span>→</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 3: Skills & Projects -->
+            <div class="form-step" id="step3">
+              <div class="form-section">
+                <h3>🛠️ المهارات والمشاريع</h3>
+
+                <div class="input-group">
+                  <label for="skills">المهارات التقنية والشخصية</label>
+                  <textarea id="skills" placeholder="مثال:
+المهارات التقنية:
+• لغات البرمجة: HTML, CSS, JavaScript, Python, PHP
+• إطارات العمل: React, Node.js, Express, Django
+• قواعد البيانات: MongoDB, MySQL, PostgreSQL
+• أدوات التطوير: Git, Docker, AWS, Linux
+
+المهارات الشخصية:
+• حل المشكلات واتخاذ القرارات
+• العمل الجماعي والتواصل الفعال
+• إدارة الوقت والتنظيم" rows="6"></textarea>
+                </div>
+
+                <div class="input-group">
+                  <label for="projects">المشاريع المهمة</label>
+                  <textarea id="projects" placeholder="مثال:
+• نظام إدارة المحتوى (2023)
+  - تطوير موقع إلكتروني متجاوب باستخدام React وNode.js
+  - إدارة قاعدة بيانات MongoDB وتحسين الأداء
+  - نتيجة: زيادة سرعة التحميل بنسبة 60%
+
+• تطبيق التجارة الإلكترونية (2022)
+  - بناء متجر إلكتروني كامل مع نظام دفع آمن
+  - تكامل مع APIs خارجية وإدارة المخزون
+  - نتيجة: معالجة أكثر من 1000 طلب شهرياً" rows="8"></textarea>
+                </div>
+
+                <div class="form-navigation">
+                  <button type="button" class="btn btn-outline prev-step"><span>←</span> السابق</button>
+                  <button type="button" class="btn btn-secondary next-step">التالي <span>→</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Step 4: Languages & References -->
+            <div class="form-step" id="step4">
+              <div class="form-section">
+                <h3>🌍 اللغات والمراجع</h3>
+
+                <div class="input-group">
+                  <label for="languages">اللغات</label>
+                  <textarea id="languages" placeholder="مثال:
+• العربية: اللغة الأم (ممتاز)
+• الإنجليزية: مهارات ممتازة في الكتابة والمحادثة
+• الفرنسية: مهارات متوسطة في المحادثة" rows="4"></textarea>
+                </div>
+
+                <div class="input-group">
+                  <label for="certifications">الشهادات والدورات</label>
+                  <textarea id="certifications" placeholder="مثال:
+• شهادة Google Analytics (2023)
+• دورة AWS Certified Solutions Architect (2023)
+• شهادة Microsoft Azure Fundamentals (2022)
+• دورة React.js Advanced Concepts (2022)" rows="5"></textarea>
+                </div>
+
+                <div class="input-group">
+                  <label for="references">المراجع</label>
+                  <textarea id="references" placeholder="مثال:
+• أحمد محمد - مدير المشاريع
+  شركة XYZ للتكنولوجيا
+  ahmed@xyz.com | +966 50 123 4567
+
+• فاطمة علي - رئيسة قسم التطوير
+  شركة ABC للبرمجيات
+  fatima@abc.com | +966 50 987 6543
+
+(سيتم تقديم المراجع عند الطلب)" rows="6"></textarea>
+                </div>
+
+                <div class="input-group">
+                  <label for="socialMedia">روابط وسائل التواصل الاجتماعي</label>
+                  <textarea id="socialMedia" placeholder="مثال:
+• LinkedIn: https://linkedin.com/in/yourprofile
+• GitHub: https://github.com/yourusername
+• Twitter: https://twitter.com/yourusername
+• Portfolio: https://yourwebsite.com" rows="4"></textarea>
+                </div>
+
+                <div class="template-selection">
+                  <h4>اختر قالب السيرة الذاتية</h4>
+                  <div class="template-options">
+                    <label class="template-option">
+                      <input type="radio" name="template" value="modern" checked>
+                      <div class="template-preview">
+                        <div class="template-name">التصميم العصري</div>
+                        <div class="template-desc">تصميم أنيق مع ألوان متدرجة</div>
+                      </div>
+                    </label>
+                    <label class="template-option">
+                      <input type="radio" name="template" value="classic">
+                      <div class="template-preview">
+                        <div class="template-name">التصميم الكلاسيكي</div>
+                        <div class="template-desc">تصميم تقليدي واحترافي</div>
+                      </div>
+                    </label>
+                    <label class="template-option">
+                      <input type="radio" name="template" value="professional">
+                      <div class="template-preview">
+                        <div class="template-name">التصميم المهني</div>
+                        <div class="template-desc">تصميم رسمي للشركات</div>
+                      </div>
+                    </label>
+                    <label class="template-option">
+                      <input type="radio" name="template" value="creative">
+                      <div class="template-preview">
+                        <div class="template-name">التصميم الإبداعي</div>
+                        <div class="template-desc">تصميم عصري ملون وجذاب</div>
+                      </div>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="form-navigation">
+                  <button type="button" class="btn btn-outline prev-step"><span>←</span> السابق</button>
+                  <button type="button" class="btn btn-primary generate-cv-btn">
+                    <span>🔄</span> إنشاء السيرة الذاتية
+                  </button>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div class="cv-preview">
+          <div class="preview-header">
+            <h3>📋 معاينة السيرة الذاتية</h3>
+            <div class="preview-actions">
+              <button class="btn btn-sm" onclick="downloadPDF()" id="downloadBtn" disabled>
+                <span>📄</span> تحميل PDF
+              </button>
+              <button class="btn btn-sm btn-outline" onclick="printCV()" id="printBtn" disabled>
+                <span>🖨️</span> طباعة
+              </button>
+            </div>
+          </div>
+
+          <div class="cv-document" id="cvDocument">
+            <div class="cv-header">
+              <div class="cv-name-section">
+                <h1 id="cvName">الاسم الكامل</h1>
+                <h2 id="cvJobTitle">المسمى الوظيفي</h2>
+              </div>
+              <div class="cv-contact-info">
+                <div class="contact-item">
+                  <span class="contact-icon">📧</span>
+                  <span id="cvEmail">البريد الإلكتروني</span>
+                </div>
+                <div class="contact-item">
+                  <span class="contact-icon">📱</span>
+                  <span id="cvPhone">رقم الهاتف</span>
+                </div>
+                <div class="contact-item">
+                  <span class="contact-icon">📍</span>
+                  <span id="cvAddress">العنوان</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="cv-content">
+              <div class="cv-section" id="cvSummarySection">
+                <h3>الملخص المهني</h3>
+                <p id="cvSummary">اكتب ملخصاً موجزاً عن خبراتك ومهاراتك</p>
+              </div>
+
+              <div class="cv-section" id="cvEducationSection">
+                <h3>التعليم</h3>
+                <div id="cvEducation">معلومات التعليم</div>
+              </div>
+
+              <div class="cv-section" id="cvExperienceSection">
+                <h3>الخبرة العملية</h3>
+                <div id="cvExperience">معلومات الخبرة</div>
+              </div>
+
+              <div class="cv-section" id="cvSkillsSection">
+                <h3>المهارات</h3>
+                <div id="cvSkills">المهارات</div>
+              </div>
+
+              <div class="cv-section" id="cvProjectsSection">
+                <h3>المشاريع</h3>
+                <div id="cvProjects">المشاريع</div>
+              </div>
+
+              <div class="cv-section" id="cvLanguagesSection">
+                <h3>اللغات</h3>
+                <div id="cvLanguages">اللغات</div>
+              </div>
+
+              <div class="cv-section" id="cvCertificationsSection">
+                <h3>الشهادات</h3>
+                <div id="cvCertifications">الشهادات</div>
+              </div>
+
+              <div class="cv-section" id="cvReferencesSection">
+                <h3>المراجع</h3>
+                <div id="cvReferences">المراجع</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="preview-placeholder" id="previewPlaceholder">
+            <div class="placeholder-icon">📄</div>
+            <div class="placeholder-text">املأ النموذج لبدء معاينة السيرة الذاتية</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-content">
+    <div class="footer-logo">DailyTools</div>
+    <ul class="footer-links">
+      <li><a href="../privacy.html">سياسة الخصوصية</a></li>
+      <li><a href="../about.html">حول الموقع</a></li>
+      <li><a href="../index.html">الرئيسية</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+// CV Builder JavaScript
+let cvData = {};
+
+function generateCV() {
+  // Get form values
+  cvData = {
+    fullName: document.getElementById('fullName').value || 'الاسم الكامل',
+    jobTitle: document.getElementById('jobTitle').value || '',
+    email: document.getElementById('email').value || 'البريد الإلكتروني',
+    phone: document.getElementById('phone').value || 'رقم الهاتف',
+    address: document.getElementById('address').value || 'العنوان',
+    summary: document.getElementById('summary').value || 'اكتب ملخصاً موجزاً عن خبراتك ومهاراتك',
+    education: document.getElementById('education').value || 'معلومات التعليم',
+    experience: document.getElementById('experience').value || 'معلومات الخبرة',
+    skills: document.getElementById('skills').value || 'المهارات',
+    projects: document.getElementById('projects').value || 'المشاريع',
+    languages: document.getElementById('languages').value || 'اللغات',
+    certifications: document.getElementById('certifications').value || 'الشهادات',
+    references: document.getElementById('references').value || 'المراجع'
+  };
+
+  // Update CV preview
+  updateCVPreview();
+
+  // Show success message
+  showNotification('تم تحديث السيرة الذاتية بنجاح!', 'success');
+}
+
+function updateCVPreview() {
+  // Update name and job title
+  document.getElementById('cvName').textContent = cvData.fullName;
+  document.getElementById('cvJobTitle').textContent = cvData.jobTitle || '';
+
+  // Update contact info
+  document.getElementById('cvEmail').textContent = cvData.email;
+  document.getElementById('cvPhone').textContent = cvData.phone;
+  document.getElementById('cvAddress').textContent = cvData.address;
+
+  // Update sections
+  document.getElementById('cvSummary').textContent = cvData.summary;
+  document.getElementById('cvEducation').innerHTML = formatText(cvData.education);
+  document.getElementById('cvExperience').innerHTML = formatText(cvData.experience);
+  document.getElementById('cvSkills').innerHTML = formatText(cvData.skills);
+  document.getElementById('cvProjects').innerHTML = formatText(cvData.projects);
+  document.getElementById('cvLanguages').innerHTML = formatText(cvData.languages);
+  document.getElementById('cvCertifications').innerHTML = formatText(cvData.certifications);
+  document.getElementById('cvReferences').innerHTML = formatText(cvData.references);
+
+  // Hide empty sections
+  toggleSectionVisibility('cvSummarySection', cvData.summary);
+  toggleSectionVisibility('cvEducationSection', cvData.education);
+  toggleSectionVisibility('cvExperienceSection', cvData.experience);
+  toggleSectionVisibility('cvSkillsSection', cvData.skills);
+  toggleSectionVisibility('cvProjectsSection', cvData.projects);
+  toggleSectionVisibility('cvLanguagesSection', cvData.languages);
+  toggleSectionVisibility('cvCertificationsSection', cvData.certifications);
+  toggleSectionVisibility('cvReferencesSection', cvData.references);
+}
+
+function formatText(text) {
+  // Convert line breaks to HTML
+  return text.replace(/\n/g, '<br>');
+}
+
+function toggleSectionVisibility(sectionId, content) {
+  const section = document.getElementById(sectionId);
+  if (!content || content.trim() === '' || content === getDefaultText(sectionId)) {
+    section.style.display = 'none';
+  } else {
+    section.style.display = 'block';
+  }
+}
+
+function getDefaultText(sectionId) {
+  const defaults = {
+    cvSummarySection: 'اكتب ملخصاً موجزاً عن خبراتك ومهاراتك',
+    cvEducationSection: 'معلومات التعليم',
+    cvExperienceSection: 'معلومات الخبرة',
+    cvSkillsSection: 'المهارات'
+  };
+  return defaults[sectionId];
+}
+
+function downloadPDF() {
+  const element = document.getElementById('cvDocument');
+
+  // Show loading
+  showNotification('جاري إنشاء ملف PDF...', 'info');
+
+  html2canvas(element, {
+    scale: 2,
+    useCORS: true,
+    allowTaint: true,
+    backgroundColor: '#ffffff'
+  }).then(canvas => {
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'mm', 'a4');
+
+    const imgWidth = 210; // A4 width in mm
+    const pageHeight = 295; // A4 height in mm
+    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+    let heightLeft = imgHeight;
+
+    let position = 0;
+
+    // Add first page
+    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+    heightLeft -= pageHeight;
+
+    // Add additional pages if needed
+    while (heightLeft >= 0) {
+      position = heightLeft - imgHeight;
+      pdf.addPage();
+      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+      heightLeft -= pageHeight;
+    }
+
+    // Save the PDF
+    const fileName = `${cvData.fullName || 'سيرة-ذاتية'}.pdf`;
+    pdf.save(fileName);
+
+    showNotification('تم تحميل ملف PDF بنجاح!', 'success');
+  }).catch(error => {
+    console.error('Error generating PDF:', error);
+    showNotification('حدث خطأ أثناء إنشاء ملف PDF', 'error');
+  });
+}
+
+function printCV() {
+  window.print();
+}
+
+function resetForm() {
+  if (confirm('هل أنت متأكد من إعادة تعيين جميع البيانات؟')) {
+    document.querySelectorAll('input, textarea').forEach(element => {
+      element.value = '';
+    });
+    cvData = {};
+    updateCVPreview();
+    showNotification('تم إعادة تعيين النموذج', 'info');
+  }
+}
+
+function showNotification(message, type = 'info') {
+  // Remove existing notifications
+  const existingNotifications = document.querySelectorAll('.notification');
+  existingNotifications.forEach(notification => notification.remove());
+
+  // Create notification element
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type}`;
+  notification.textContent = message;
+
+  // Add to page
+  document.body.appendChild(notification);
+
+  // Show notification
+  setTimeout(() => notification.classList.add('show'), 100);
+
+  // Hide after 3 seconds
+  setTimeout(() => {
+    notification.classList.remove('show');
+    setTimeout(() => notification.remove(), 300);
+  }, 3000);
+}
+
+// Multi-step form functionality
+let currentStep = 1;
+const totalSteps = 4;
+
+function showStep(step) {
+  // Hide all steps
+  document.querySelectorAll('.form-step').forEach(stepEl => {
+    stepEl.classList.remove('active');
+  });
+
+  // Show current step
+  document.getElementById(`step${step}`).classList.add('active');
+
+  // Update progress
+  document.querySelectorAll('.progress-step').forEach((stepEl, index) => {
+    if (index + 1 <= step) {
+      stepEl.classList.add('active');
+    } else {
+      stepEl.classList.remove('active');
+    }
+  });
+
+  // Update progress bar
+  updateProgressBar();
+
+  currentStep = step;
+}
+
+function nextStep() {
+  if (currentStep < totalSteps) {
+    showStep(currentStep + 1);
+  }
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    showStep(currentStep - 1);
+  }
+}
+
+// Event listeners for navigation
+document.addEventListener('DOMContentLoaded', function() {
+  // Next step buttons
+  document.querySelectorAll('.next-step').forEach(btn => {
+    btn.addEventListener('click', nextStep);
+  });
+
+  // Previous step buttons
+  document.querySelectorAll('.prev-step').forEach(btn => {
+    btn.addEventListener('click', prevStep);
+  });
+
+  // Generate CV button
+  document.querySelector('.generate-cv-btn').addEventListener('click', function() {
+    generateCV();
+    // Enable download and print buttons
+    document.getElementById('downloadBtn').disabled = false;
+    document.getElementById('printBtn').disabled = false;
+    // Hide placeholder and show preview
+    document.getElementById('previewPlaceholder').style.display = 'none';
+    document.getElementById('cvDocument').style.display = 'block';
+  });
+
+  // Character count for summary
+  const summaryTextarea = document.getElementById('summary');
+  const summaryCount = document.getElementById('summaryCount');
+
+  summaryTextarea.addEventListener('input', function() {
+    summaryCount.textContent = this.value.length;
+  });
+
+  // Live update functionality
+  const inputs = ['fullName', 'jobTitle', 'email', 'phone', 'address', 'summary', 'education', 'experience', 'skills', 'projects', 'languages', 'certifications', 'references'];
+
+  inputs.forEach(id => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.addEventListener('input', function() {
+        cvData[id] = this.value;
+        updateCVPreview();
+      });
+    }
+  });
+
+  // Template selection
+  document.querySelectorAll('input[name="template"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+      changeTemplate(this.value);
+    });
+  });
+
+  // Initialize with empty data
+  updateCVPreview();
+
+  // Load auto-saved data
+  loadAutoSave();
+});
+
+function changeTemplate(template) {
+  const cvDocument = document.getElementById('cvDocument');
+
+  // Remove existing template classes
+  cvDocument.classList.remove('template-modern', 'template-classic', 'template-professional', 'template-creative');
+
+  // Add new template class
+  cvDocument.classList.add(`template-${template}`);
+}
+
+// Usage Guide Functions
+function showUsageGuide() {
+  document.getElementById('usageGuideModal').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+
+function closeUsageGuide() {
+  document.getElementById('usageGuideModal').style.display = 'none';
+  document.body.style.overflow = 'auto';
+}
+
+// Save Draft Function
+function saveDraft() {
+  const draftData = {
+    ...cvData,
+    timestamp: new Date().toISOString(),
+    template: document.querySelector('input[name="template"]:checked').value
+  };
+
+  localStorage.setItem('cvDraft', JSON.stringify(draftData));
+  showNotification('تم حفظ المسودة بنجاح!', 'success');
+}
+
+// Load Draft Function
+function loadDraft() {
+  const draft = localStorage.getItem('cvDraft');
+  if (draft) {
+    const draftData = JSON.parse(draft);
+
+    // Fill form fields
+    Object.keys(draftData).forEach(key => {
+      const element = document.getElementById(key);
+      if (element && key !== 'timestamp' && key !== 'template') {
+        element.value = draftData[key];
+        cvData[key] = draftData[key];
+      }
+    });
+
+    // Set template
+    if (draftData.template) {
+      const templateRadio = document.querySelector(`input[name="template"][value="${draftData.template}"]`);
+      if (templateRadio) {
+        templateRadio.checked = true;
+        changeTemplate(draftData.template);
+      }
+    }
+
+    updateCVPreview();
+    showNotification('تم تحميل المسودة بنجاح!', 'success');
+  } else {
+    showNotification('لا توجد مسودة محفوظة', 'info');
+  }
+}
+
+// Add Example Function
+function addExample(fieldId) {
+  const examples = {
+    education: `• بكالوريوس علوم الحاسب - جامعة الملك سعود (2018-2022)
+• الثانوية العامة - مدرسة الأمل (2014-2018)
+• دورات تدريبية: React.js, Node.js, Python`,
+    experience: `• مطور ويب كامل - شركة XYZ (2022-الآن)
+  - تطوير تطبيقات الويب باستخدام React وNode.js
+  - تحسين أداء الموقع بنسبة 40%
+  - قيادة فريق من 3 مطورين
+
+• مطور مبتدئ - شركة ABC (2020-2022)
+  - تطوير واجهات المستخدم باستخدام HTML/CSS/JavaScript
+  - صيانة وتحديث قواعد البيانات`,
+    skills: `المهارات التقنية:
+• لغات البرمجة: HTML, CSS, JavaScript, Python, PHP
+• إطارات العمل: React, Node.js, Express, Django
+• قواعد البيانات: MongoDB, MySQL, PostgreSQL
+• أدوات التطوير: Git, Docker, AWS, Linux
+
+المهارات الشخصية:
+• حل المشكلات واتخاذ القرارات
+• العمل الجماعي والتواصل الفعال
+• إدارة الوقت والتنظيم`,
+    projects: `• نظام إدارة المحتوى (2023)
+  - تطوير موقع إلكتروني متجاوب باستخدام React وNode.js
+  - إدارة قاعدة بيانات MongoDB وتحسين الأداء
+  - نتيجة: زيادة سرعة التحميل بنسبة 60%
+
+• تطبيق التجارة الإلكترونية (2022)
+  - بناء متجر إلكتروني كامل مع نظام دفع آمن
+  - تكامل مع APIs خارجية وإدارة المخزون
+  - نتيجة: معالجة أكثر من 1000 طلب شهرياً`,
+    languages: `• العربية: اللغة الأم (ممتاز)
+• الإنجليزية: مهارات ممتازة في الكتابة والمحادثة
+• الفرنسية: مهارات متوسطة في المحادثة`,
+    certifications: `• شهادة Google Analytics (2023)
+• دورة AWS Certified Solutions Architect (2023)
+• شهادة Microsoft Azure Fundamentals (2022)
+• دورة React.js Advanced Concepts (2022)`,
+    references: `• أحمد محمد - مدير المشاريع
+  شركة XYZ للتكنولوجيا
+  ahmed@xyz.com | +966 50 123 4567
+
+• فاطمة علي - رئيسة قسم التطوير
+  شركة ABC للبرمجيات
+  fatima@abc.com | +966 50 987 6543
+
+(سيتم تقديم المراجع عند الطلب)`
+  };
+
+  const element = document.getElementById(fieldId);
+  if (element && examples[fieldId]) {
+    element.value = examples[fieldId];
+    cvData[fieldId] = examples[fieldId];
+    updateCVPreview();
+    showNotification('تم إضافة المثال بنجاح!', 'success');
+  }
+}
+
+// Clear Field Function
+function clearField(fieldId) {
+  const element = document.getElementById(fieldId);
+  if (element) {
+    element.value = '';
+    cvData[fieldId] = '';
+    updateCVPreview();
+    showNotification('تم مسح الحقل', 'info');
+  }
+}
+
+// Update Progress Bar
+function updateProgressBar() {
+  const progressFill = document.getElementById('progressFill');
+  const progress = (currentStep / totalSteps) * 100;
+  progressFill.style.width = `${progress}%`;
+}
+
+// Keyboard Shortcuts
+document.addEventListener('keydown', function(event) {
+  // Ctrl+S for save draft
+  if (event.ctrlKey && event.key === 's') {
+    event.preventDefault();
+    saveDraft();
+  }
+
+  // Ctrl+P for print
+  if (event.ctrlKey && event.key === 'p') {
+    event.preventDefault();
+    if (!document.getElementById('printBtn').disabled) {
+      printCV();
+    }
+  }
+
+  // Escape to close modal
+  if (event.key === 'Escape') {
+    closeUsageGuide();
+  }
+});
+
+// Form validation
+function validateForm() {
+  const requiredFields = ['fullName', 'email', 'phone'];
+  let isValid = true;
+
+  requiredFields.forEach(fieldId => {
+    const field = document.getElementById(fieldId);
+    if (!field.value.trim()) {
+      field.classList.add('error');
+      isValid = false;
+    } else {
+      field.classList.remove('error');
+    }
+  });
+
+  return isValid;
+}
+
+// Add form validation styles
+const style = document.createElement('style');
+style.textContent = `
+  .error {
+    border-color: var(--error-color) !important;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.1) !important;
+  }
+
+  .notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 15px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 500;
+    z-index: 10000;
+    transform: translateX(100%);
+    transition: transform 0.3s ease;
+    max-width: 300px;
+    word-wrap: break-word;
+  }
+
+  .notification.show {
+    transform: translateX(0);
+  }
+
+  .notification-success {
+    background: var(--success-color);
+  }
+
+  .notification-error {
+    background: var(--error-color);
+  }
+
+  .notification-info {
+    background: var(--primary-color);
+  }
+
+  .notification-warning {
+    background: var(--warning-color);
+  }
+`;
+document.head.appendChild(style);
+</script>
+
+<script src="../assets/js/main.js"></script>
+
+</body>
+</html>
+
